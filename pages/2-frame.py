@@ -1,6 +1,6 @@
 from customtkinter import * 
 
-
+'''
 root = CTk()
 
 #hajm nafida
@@ -27,21 +27,25 @@ root._set_appearance_mode("system")
 # icon the app
 root.iconbitmap("logo.ico")
 
+'''
+#from customtkinter import *
+
+def create_ui(parent):
 
 
 
 
 
-#--------frame--------
-frame1= CTkFrame(master=root, width=300, height=200, corner_radius=10, fg_color="red", border_width=5, border_color="black")
-frame1.place(x=20,y=20)
+    #--------frame--------
+    frame1= CTkFrame(master=parent, width=300, height=200, corner_radius=10, fg_color="red", border_width=5, border_color="black")
+    frame1.place(x=20,y=20)
 
-frame2= CTkFrame(master=root, width=300, height=200, corner_radius=10, fg_color="green", border_width=5, border_color="black")
-frame2.place(x=345,y=20)
-
-
+    frame2= CTkFrame(master=parent, width=300, height=200, corner_radius=10, fg_color="green", border_width=5, border_color="black")
+    frame2.place(x=345,y=20)
 
 
 
 
-root.mainloop()
+
+
+#root.mainloop()

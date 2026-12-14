@@ -1,78 +1,121 @@
 
 import os
+import sys
 import importlib.util
+import traceback
+
+from pathlib import Path
 from customtkinter import *
 
-# ================= WINDOW =================
-
-root = CTk()
-root.geometry("900x650")
-root.title("CustomTkinter Learning")
-root.minsize(600, 500)
-root._set_appearance_mode("system")
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-icon_path = os.path.join(BASE_DIR, "logo.ico")
-if os.path.exists(icon_path):
-    root.iconbitmap(icon_path)
+from layout import setup_layout, setup_container
 
 
-# ================= LESSON FILES =================
+# ==========================================
+# PROJECT SETTINGS
+# ==========================================
 
-files = {
-    1: "1.py",
+BASE_DIR = Path(__file__).resolve().parent
+PAGES_DIR = BASE_DIR / "pages"
+
+LESSONS = {
+    1: "1-start.py",
     2: "2-frame.py",
     3: "3-labl.py",
     4: "4-entre.py",
-    5: "5.py",
-    6: "6.py",
-    7: "7.py",
-    8: "8.py",
-    9: "9.py",
-    10: "10.py",
-    11: "11.PY",
-    12: "12.py"
+    5: "5-butoon.py",
+    6: "6-textbox.py",
+    7: "7-option.py",
+    8: "8-switch.py",
+    9: "9-check_box.py",
+    10: "10-Radio_Button.py",
+    11: "11_progress_bar.py",
+    12: "12-new_window.py",
 }
 
 
-# ================= HOME PAGE =================
+# ==========================================
+# MAIN WINDOW
+# ==========================================
 
-home_frame = CTkFrame(root, fg_color="transparent")
-home_frame.place(relx=0, rely=0, relwidth=1, relheight=1)
+root = CTk()
+setup_layout(root)
 
-CTkLabel(
+
+# ==========================================
+# APPLICATION STATE
+# ==========================================
+
+current_lesson = None
+current_module = None
+
+
+# ==========================================
+# HOME PAGE
+# ==========================================
+
+home_frame = CTkFrame(
+    root,
+    fg_color="transparent"
+)
+
+home_frame.pack(
+    fill="both",
+    expand=True,
+    padx=30,
+    pady=30
+)
+
+home_title = CTkLabel(
     home_frame,
-    text="CustomTkinter Lessons",
-    font=("Arial", 28, "bold")
-).pack(pady=(35, 5))
+    text="CustomTkinter Learning",
+    font=("Arial", 30, "bold")
+)
 
-CTkLabel(
+home_title.pack(pady=(20, 5))
+
+home_subtitle = CTkLabel(
     home_frame,
-    text="Select a lesson to start learning",
-    font=("Arial", 14)
-).pack(pady=5)
+    text="Choose a lesson to start learning",
+    font=("Arial", 15),
+    text_color="gray"
+)
 
-grid_frame = CTkFrame(home_frame, fg_color="transparent")
-grid_frame.pack(fill="both", expand=True, padx=50, pady=25)
+home_subtitle.pack(pady=(0, 30))
 
-for col in range(4):
-    grid_frame.grid_columnconfigure(col, weight=1)
+
+# Lessons grid
+
+lessons_grid = CTkFrame(
+    home_frame,
+    fg_color="transparent"
+)
+
+lessons_grid.pack(
+    fill="both",
+    expand=True
+)
+
+for column in range(4):
+    lessons_grid.grid_columnconfigure(column, weight=1)
 
 for row in range(3):
-    grid_frame.grid_rowconfigure(row, weight=1)
+    lessons_grid.grid_rowconfigure(row, weight=1)
 
 
-# ================= VIEWER PAGE =================
+# ==========================================
+# LESSON VIEWER
+# ==========================================
 
-viewer_frame = CTkFrame(root, fg_color="transparent")
+viewer_frame = CTkFrame(
+    root,
+    fg_color="transparent"
+)
 
-# Top frame: 10%
-
+# Top bar: 10%
 top_frame = CTkFrame(
     viewer_frame,
-    fg_color="#2563EB",
-    corner_radius=0
+    height=70,
+    corner_radius=10
 )
 
 top_frame.place(
@@ -82,63 +125,59 @@ top_frame.place(
     relheight=0.10
 )
 
-# Content frame: 90%
+top_frame.pack_propagate(False)
 
+
+# Content area: 90%
 content_frame = CTkFrame(
     viewer_frame,
-    fg_color="transparent",
-    corner_radius=0
+    corner_radius=10
 )
 
 content_frame.place(
     relx=0,
-    rely=0.10,
+    rely=0.11,
     relwidth=1,
-    relheight=0.90
+    relheight=0.89
 )
 
+setup_container(content_frame)
 
-# ================= TOP BAR =================
 
-def go_home():
-
-    viewer_frame.place_forget()
-    home_frame.place(
-        relx=0,
-        rely=0,
-        relwidth=1,
-        relheight=1
-    )
-
+# ==========================================
+# TOP BAR WIDGETS
+# ==========================================
 
 back_button = CTkButton(
     top_frame,
     text="← Home",
     width=100,
-    fg_color="white",
-    text_color="#2563EB",
-    hover_color="#DBEAFE",
-    command=go_home
+    command=lambda: go_home()
 )
 
-back_button.place(relx=0.02, rely=0.5, anchor="w")
+back_button.pack(
+    side="left",
+    padx=15,
+    pady=10
+)
 
 
 lesson_title = CTkLabel(
     top_frame,
     text="Lesson",
-    font=("Arial", 17, "bold"),
-    text_color="white"
+    font=("Arial", 18, "bold")
 )
 
-lesson_title.place(relx=0.40, rely=0.5, anchor="center")
+lesson_title.pack(
+    side="left",
+    padx=15,
+    expand=True
+)
 
-
-# ================= SWITCH =================
 
 view_var = BooleanVar(value=True)
 
-switch = CTkSwitch(
+view_switch = CTkSwitch(
     top_frame,
     text="Show Code",
     variable=view_var,
@@ -147,68 +186,145 @@ switch = CTkSwitch(
     command=lambda: toggle_view()
 )
 
-switch.place(relx=0.98, rely=0.5, anchor="e")
+view_switch.pack(
+    side="right",
+    padx=20,
+    pady=10
+)
 
 
-# ================= CURRENT LESSON =================
-
-current_lesson = None
-
+# ==========================================
+# CONTENT FUNCTIONS
+# ==========================================
 
 def clear_content():
+    global current_module
 
     for widget in content_frame.winfo_children():
         widget.destroy()
 
+    current_module = None
 
-# ================= SHOW CODE =================
+
+def show_message(message, color="white"):
+    label = CTkLabel(
+        content_frame,
+        text=message,
+        font=("Arial", 16),
+        text_color=color,
+        wraplength=700
+    )
+
+    label.pack(
+        padx=30,
+        pady=30
+    )
+
+
+
+
+
+# ==========================================
+# SHOW SOURCE CODE
+# ==========================================
 
 def show_code():
-
     clear_content()
 
-    filename = files[current_lesson]
-    file_path = os.path.join(BASE_DIR, filename)
+    filename = LESSONS[current_lesson]
+    file_path = PAGES_DIR / filename
 
-    if os.path.exists(file_path):
-
-        with open(file_path, "r", encoding="utf-8", errors="replace") as file:
-            code = file.read()
-
-    else:
-        code = f"# File not found: {filename}"
-
-    code_text = CTkTextbox(
-        content_frame,
-        font=("Consolas", 14),
-        wrap="none"
-    )
-
-    code_text.pack(
-        fill="both",
-        expand=True,
-        padx=10,
-        pady=10
-    )
-
-    code_text.insert("1.0", code)
-    code_text.configure(state="disabled")
-
-
-# ================= RUN LESSON =================
-
-def run_lesson():
-
-    clear_content()
-
-    filename = files[current_lesson]
-    file_path = os.path.join(BASE_DIR, filename)
+    if not file_path.exists():
+        show_message(
+            f"File not found:\n{file_path}",
+            color="red"
+        )
+        return
 
     try:
+        source_code = file_path.read_text(encoding="utf-8")
 
-        if not os.path.exists(file_path):
-            raise FileNotFoundError(filename)
+        # ===== TOOLBAR =====
 
+        toolbar = CTkFrame(
+            content_frame,
+            fg_color="transparent"
+        )
+
+        toolbar.pack(
+            fill="x",
+            padx=15,
+            pady=(10, 0)
+        )
+
+        # ===== COPY FUNCTION =====
+
+        def copy_code():
+            root.clipboard_clear()
+            root.clipboard_append(source_code)
+            root.update()
+
+            copy_button.configure(text="Copied!")
+
+        # ===== COPY BUTTON =====
+
+        copy_button = CTkButton(
+            toolbar,
+            text="Copy Code",
+            width=110,
+            height=32,
+            fg_color="#168044",
+            hover_color="#126435",
+            command=copy_code
+        )
+
+        copy_button.pack(side="right")
+
+        # ===== CODE VIEWER =====
+
+        code_box = CTkTextbox(
+            content_frame,
+            font=("Consolas", 14),
+            wrap="none"
+        )
+
+        code_box.pack(
+            fill="both",
+            expand=True,
+            padx=15,
+            pady=10
+        )
+
+        code_box.insert("1.0", source_code)
+        code_box.configure(state="disabled")
+
+    except Exception as error:
+        show_message(
+            f"Error reading file:\n{error}",
+            color="red"
+        )
+
+
+# ==========================================
+# RUN LESSON INSIDE CONTENT FRAME
+# ==========================================
+
+def run_lesson():
+    global current_module
+
+    clear_content()
+
+    filename = LESSONS[current_lesson]
+    file_path = PAGES_DIR / filename
+
+    if not file_path.exists():
+        show_message(
+            f"File not found:\n{file_path}",
+            color="red"
+        )
+        return
+
+    try:
         module_name = f"lesson_{current_lesson}"
 
         spec = importlib.util.spec_from_file_location(
@@ -216,34 +332,55 @@ def run_lesson():
             file_path
         )
 
+        if spec is None or spec.loader is None:
+            raise ImportError("Could not load lesson module.")
+
         module = importlib.util.module_from_spec(spec)
+
+        sys.modules[module_name] = module
         spec.loader.exec_module(module)
 
-        # Build lesson inside content_frame
+        current_module = module
 
         if not hasattr(module, "create_ui"):
             raise AttributeError(
-                f"{filename} must contain create_ui(parent)"
+                "This lesson does not contain create_ui(parent).\n\n"
+                "Convert the lesson to the embedded format first."
             )
 
         module.create_ui(content_frame)
 
-    except Exception as error:
+    except Exception:
+        clear_content()
 
-        error_label = CTkLabel(
+        error_text = traceback.format_exc()
+
+        error_box = CTkTextbox(
             content_frame,
-            text=f"Unable to run lesson:\n\n{error}",
-            font=("Arial", 16),
-            text_color="#EF4444",
-            wraplength=650
+            font=("Consolas", 12),
+            text_color="#ff6666",
+            wrap="word"
         )
 
-        error_label.pack(expand=True)
+        error_box.pack(
+            fill="both",
+            expand=True,
+            padx=15,
+            pady=15
+        )
+
+        error_box.insert("1.0", error_text)
+        error_box.configure(state="disabled")
 
 
-# ================= SWITCH EVENT =================
+# ==========================================
+# SWITCH
+# ==========================================
 
 def toggle_view():
+
+    if current_lesson is None:
+        return
 
     if view_var.get():
         show_code()
@@ -251,7 +388,9 @@ def toggle_view():
         run_lesson()
 
 
-# ================= OPEN LESSON =================
+# ==========================================
+# OPEN LESSON
+# ==========================================
 
 def open_lesson(number):
 
@@ -259,51 +398,75 @@ def open_lesson(number):
 
     current_lesson = number
 
-    home_frame.place_forget()
+    home_frame.pack_forget()
 
-    viewer_frame.place(
-        relx=0,
-        rely=0,
-        relwidth=1,
-        relheight=1
+    viewer_frame.pack(
+        fill="both",
+        expand=True,
+        padx=20,
+        pady=20
     )
 
     lesson_title.configure(
-        text=f"Lesson {number} - {files[number]}"
+        text=f"Lesson {number}: {LESSONS[number]}"
     )
 
-    # Default: Show code
-
     view_var.set(True)
+
     show_code()
 
 
-# ================= LESSON BUTTONS =================
+# ==========================================
+# RETURN HOME
+# ==========================================
 
-for number in range(1, 13):
+def go_home():
+
+    global current_lesson
+
+    clear_content()
+
+    current_lesson = None
+
+    viewer_frame.pack_forget()
+
+    home_frame.pack(
+        fill="both",
+        expand=True,
+        padx=30,
+        pady=30
+    )
+
+
+# ==========================================
+# CREATE LESSON BUTTONS
+# ==========================================
+
+for number, filename in LESSONS.items():
 
     button = CTkButton(
-        grid_frame,
-        text=str(number),
-        font=("Arial", 26, "bold"),
-        corner_radius=15,
-        fg_color="#2563EB",
-        hover_color="#1D4ED8",
+        lessons_grid,
+        text=f"Lesson {number}\n{filename}",
+        font=("Arial", 14, "bold"),
+        corner_radius=12,
+        height=100,
         command=lambda n=number: open_lesson(n)
     )
 
     row = (number - 1) // 4
-    col = (number - 1) % 4
+    column = (number - 1) % 4
 
     button.grid(
         row=row,
-        column=col,
-        padx=12,
-        pady=12,
+        column=column,
+        padx=10,
+        pady=10,
         sticky="nsew"
     )
 
 
-# ================= START =================
+# ==========================================
+# START APPLICATION
+# ==========================================
 
 root.mainloop()

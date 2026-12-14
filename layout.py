@@ -3,18 +3,19 @@ from customtkinter import *
 
 
 def setup_layout(root):
-    # Window settings
-    root.geometry("800x600")
-    root.title("Custom Tkinter Example learning test")
+    root.geometry("1000x700")
+    root.title("CustomTkinter Learning")
+    root.minsize(800, 600)
+    root.resizable(True, True)
 
-    root.minsize(width=800, height=600)
-    root.resizable(width=False, height=False)
+    root.configure(fg_color="#1e293b")
+    set_appearance_mode("system")
 
-    # Background
-    root.configure(fg_color="blue")
+    try:
+        root.iconbitmap("logo.ico")
+    except Exception:
+        pass
 
-    # Appearance mode
-    root._set_appearance_mode("system")
 
-    # Window icon
-    root.iconbitmap("logo.ico")
+def setup_container(parent):
+    parent.configure(fg_color="transparent")
